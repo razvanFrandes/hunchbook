@@ -163,6 +163,7 @@ class Filing:
             (len(self.summary) > MAX_SUMMARY,
              f"the summary is at most {MAX_SUMMARY} characters: one or two sentences."),
             (self.notes is not None and not self.notes.is_dir(), f"no such notes folder: {self.notes}"),
+            (self.date is not None and not _is_date(self.date), "--date must be a real day written YYYY-MM-DD."),
         ]  # fmt: skip
         return [message for failed, message in checks if failed]
 
@@ -170,6 +171,17 @@ class Filing:
     def id(self) -> str:
         title = self.title or self.report.stem
         return f"{self.date or store.today()}-{slugify(title, limit=50, fallback='research')}"
+
+
+def _is_date(value: str) -> bool:
+    """The date starts the folder name, so anything but YYYY-MM-DD is refused."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def _copy_notes(src: Path | None, dest: Path) -> int:

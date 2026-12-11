@@ -8,6 +8,9 @@ from typing import Dict, Iterable, Set, Tuple
 
 STEM = 6  # words are cut to this many letters, so close forms (test, tests, testing) meet
 
+# a letter or digit in any alphabet, then letters, digits and + # . - (c++, c#, node.js, utf-8)
+WORD = re.compile(r"[^\W_](?:[^\W_]|[+#.-])*(?:[^\W_]|[+#])|[^\W_]")
+
 STOPWORDS_EN = set(
     """
     the and for with that this from have has are was were will would should could can not but
@@ -29,7 +32,7 @@ def tokens(text: str, stopwords: Iterable[str] = STOPWORDS_EN) -> Set[str]:
     """Distinct content words, stemmed by truncation."""
     stop = stopwords if isinstance(stopwords, (set, frozenset)) else set(stopwords)
     out = set()
-    for word in re.findall(r"[a-z0-9][a-z0-9+#.-]*[a-z0-9+#]|[a-z0-9]", norm(text)):
+    for word in re.findall(WORD, norm(text)):
         word = word.strip(".-")
         if len(word) >= 3 and word not in stop:
             out.add(word[:STEM])

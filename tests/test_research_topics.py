@@ -142,3 +142,24 @@ def test_custom_sections_from_config(filed, home, tmp_path, run):
     p = tmp_path / "p.md"
     p.write_text(page().replace("## What we know now", "## Now"))
     assert run("topic-put", "search-api", p)[0] == 0
+
+
+def test_date_cannot_carry_a_path(tmp_path, home, run):
+    report = tmp_path / "r.md"
+    report.write_text("x")
+    base = ["file", report, "--question", "q", "--summary", "s", "--keywords", "a,b,c,d", "--date"]
+    for bad in ("../../escaped", "2026-13-40", "2026-1-2", "/tmp/x"):
+        code, _, err = run(*base, bad)
+        assert code == 1 and "YYYY-MM-DD" in err
+    assert not list(tmp_path.rglob("report.md"))
+    assert run(*base, "2026-11-01")[0] == 0
+
+
+def test_topic_slug_cannot_leave_the_topics_folder(filed, home, tmp_path, run):
+    (home / "topics").mkdir(parents=True, exist_ok=True)
+    outside = home / "victim.md"
+    outside.write_text("keep me")
+    for command in ("topic", "topic-rm"):
+        code, out, _ = run(command, "../victim")
+        assert code == 1 and "keep me" not in out
+    assert outside.read_text() == "keep me"

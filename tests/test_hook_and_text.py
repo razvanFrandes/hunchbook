@@ -76,3 +76,8 @@ def test_stats_counts_hook_use(learn, prompt, run):
     prompt("unrelated css change")
     out = run("stats")[1]
     assert "prompts checked:       2" in out and "pointers shown on:     1 (50%)" in out
+
+
+def test_tokens_in_other_alphabets():
+    assert tokens("тестирование биллинга") == {"тестир", "биллин"}
+    assert tokens("node.js and c++ on utf-8") == {"node.j", "c++", "utf-8"}

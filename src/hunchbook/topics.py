@@ -44,7 +44,18 @@ def all_topics() -> List[Topic]:
     return [Topic(p) for p in sorted(r.glob("*.md"))] if r.is_dir() else []
 
 
+SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+
+def _checked(slug: str) -> str:
+    """A slug becomes a file name, so it may not carry a path."""
+    if not SLUG.fullmatch(slug):
+        raise Refused("the slug is lowercase words joined by hyphens, ASCII only.")
+    return slug
+
+
 def page(slug: str) -> Path:
+    _checked(slug)
     path = root() / f"{slug}.md"
     if not path.is_file():
         raise Refused(f"no topic page '{slug}'. Run `hunch topics`.")
@@ -84,8 +95,7 @@ def put(slug: str, src: Path) -> Tuple[bool, int]:
     """Save a page from a file. Returns (existed before, word count)."""
     if not src.is_file():
         raise Refused(f"no such file: {src}")
-    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug):
-        raise Refused("the slug is lowercase words joined by hyphens, ASCII only.")
+    _checked(slug)
     text = src.read_text(encoding="utf-8")
     issues, words = problems(text)
     if issues:
