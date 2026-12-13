@@ -89,7 +89,7 @@ Everything lives in `~/.hunchbook` (override with `HUNCHBOOK_HOME`): plain Markd
 
 ```json
 {
-  "stopwords": ["si", "pentru", "care"],
+  "stopwords": ["und", "oder", "nicht"],
   "hookMinScore": 4, "hookMinWords": 2, "hookMaxLessons": 3, "hookMaxResearch": 2,
   "staleDays": 90,
   "topicSections": ["## What we know now", "## What changed", "## Open questions"],
